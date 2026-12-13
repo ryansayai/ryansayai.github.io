@@ -360,21 +360,23 @@ let syncGuyAnchor = () => {};
   const rowCn = document.getElementById("title-row-cn");
   if (!rowEn || !rowCn) return;
 
-  const EN_TEXT = "ZERO GRAVITY.";
+  const EN_TEXT = "Ryan's Studio.";
   const CN_TEXT = "硅基补全计划";
 
   function buildChars(container, str, isEn) {
     container.innerHTML = "";
-    [...str].forEach((ch, idx) => {
+    let afterSpace = false;
+    [...str].forEach((ch) => {
       const wrap = document.createElement("span");
       wrap.className = "g-char";
       if (ch === " ") {
+        afterSpace = true;
         wrap.classList.add("is-space");
         wrap.innerHTML = "&nbsp;";
         container.appendChild(wrap);
         return;
       }
-      if (isEn && idx >= 5 && ch !== ".") wrap.classList.add("is-outline");
+      if (isEn && afterSpace && ch !== ".") wrap.classList.add("is-outline");
       if (isEn && ch === ".") wrap.classList.add("is-accent");
 
       const ghost = document.createElement("span");
