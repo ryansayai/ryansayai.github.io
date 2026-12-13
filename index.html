@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="zh-CN" data-atmosphere="night" data-font-demo="editorial">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ryan® — ZERO GRAVITY. 硅基补全计划</title>
+    <meta
+      name="description"
+      content="ZERO GRAVITY. Ryan的硅基补全计划：逐字真实 2D 物理失重、反重力物理控制台、3D 柱镜光栅卡、丝滑 6 帧动态小人，汇集 16 篇 AI 实战手册与 4 套开源视频 Skill。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;500;700;900&family=Noto+Serif+SC:wght@500;700;900&family=Syne:wght@700;800&family=Unbounded:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- 全屏 60FPS 精密点阵与星空网格 Canvas -->
+    <canvas id="dot-canvas" aria-hidden="true"></canvas>
+
+    <!-- 克制冷蓝 × 暖橙光晕层 -->
+    <div class="ambient-layer" aria-hidden="true">
+      <div class="ambient-orb ambient-warm"></div>
+      <div class="ambient-orb ambient-cool"></div>
+    </div>
+
+    <!-- 全屏触点波纹层 -->
+    <div class="global-ripple-layer" id="global-ripple-layer" aria-hidden="true"></div>
+
+    <!-- 左侧实时进度 + 重力读数轨 -->
+    <aside class="hud-rail" aria-hidden="true">
+      <div class="rail-dot"></div>
+      <div class="rail-track">
+        <div class="rail-fill" id="rail-fill"></div>
+      </div>
+      <span class="rail-num" id="rail-num">00</span>
+      <span class="rail-mode" id="rail-mode">1.0G</span>
+    </aside>
+
+    <!-- 极简精密顶栏 HUD -->
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-pulse" aria-hidden="true"></span>
+          <span class="brand-text">RYAN<sup>®</sup></span>
+          <span class="brand-sep">//</span>
+          <span class="brand-sub">SILICON PLAN</span>
+        </a>
+
+        <nav class="top-nav" aria-label="主导航">
+          <a href="#lab">重力台与光栅</a>
+          <a href="#gallery">作品画廊</a>
+          <a href="#archive">16 篇图海</a>
+          <a href="#elsewhere">全平台</a>
+        </nav>
+
+        <div class="top-actions">
+          <button
+            class="hud-btn"
+            type="button"
+            id="atmo-toggle"
+            title="一键切换冷蓝夜幕 / 暖橙黄昏光氛"
+          >
+            <span id="atmo-label">✦ NIGHT</span>
+          </button>
+          <button
+            class="hud-btn sound-btn"
+            type="button"
+            id="sound-toggle"
+            aria-pressed="false"
+            title="开启/关闭 Web Audio 物理微拟真音效"
+          >
+            <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="sound-label">SOUND OFF</span>
+          </button>
+          <button class="hud-btn hud-btn-warm" type="button" id="open-wx-top">
+            微信 ryansayai
+          </button>
+          <a
+            class="hud-btn hud-btn-gh"
+            href="https://github.com/ryansayai"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="访问 GitHub ryansayai"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+            <span>ryansayai</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="shell">
+      <!-- ================= 第一幕：ZERO GRAVITY. / 硅基补全计划 + 3 套失重字体 Demo + 丝滑小人 ================= -->
+      <section class="hero" aria-label="首屏失重舞台">
+        <!-- 顶部：3 套失重字体 Demo 实时切换对比栏 -->
+        <div class="hero-top-bar">
+          <div class="font-demo-bar" role="group" aria-label="实时对比 3 套失重字体风格 Demo">
+            <span class="demo-bar-label">FONT DEMO</span>
+            <button class="font-demo-btn is-active" type="button" data-font-demo="editorial">
+              01 刀锋宋体 · 残影
+            </button>
+            <button class="font-demo-btn" type="button" data-font-demo="cinema">
+              02 电影宽体 · FLOAT
+            </button>
+            <button class="font-demo-btn" type="button" data-font-demo="brutalist">
+              03 先锋细黑 · 错位
+            </button>
+          </div>
+          <span class="gravity-badge" id="hero-gravity-badge">
+            <i class="dot-cool"></i>
+            <span id="hero-g-text">GRAVITY 1.0G · ANCHORED</span>
+          </span>
+        </div>
+
+        <!-- 逐字可失重物理舞台：ZERO GRAVITY. / 硅基补全计划 + 全新 6 帧丝滑 Ryan 小人 -->
+        <div class="hero-stage pushing" id="hero-stage">
+          <h1 class="hero-title" id="hero-title" aria-label="ZERO GRAVITY. 硅基补全计划">
+            <!-- JS 精准拆为逐字独立物理字块（含原地幽灵空心残影 + 可自由失重拨动实体） -->
+            <span class="title-row title-row-en" id="title-row-en"></span>
+            <span class="title-row title-row-cn" id="title-row-cn"></span>
+          </h1>
+
+          <div class="hero-tagline">
+            <span class="tag-line-rule" aria-hidden="true"></span>
+            <span>AI 时代，把信息变成判断 · 不写代码的 AI 实战工作台</span>
+          </div>
+
+          <!-- 全新重构 16 帧脚底精准对齐丝滑小人 -->
+          <div class="guy" id="guy" title="点一下 Ryan 小人会跳起来 · 失重时一起飘浮">
+            <span class="flip">
+              <span class="rock">
+                <span class="spr" id="spr"></span>
+              </span>
+            </span>
+            <button
+              class="guy-hit"
+              id="guy-hit"
+              type="button"
+              aria-label="点击让 Ryan 小人跳起来"
+            ></button>
+          </div>
+        </div>
+
+        <!-- 冷蓝 × 暖橙双光沿圆角边框汇合的 AI 指挥台 -->
+        <div class="command-console floatable" id="command-console" data-float-seed="2">
+          <div class="beam-border" aria-hidden="true">
+            <span class="beam beam-cool"></span>
+            <span class="beam beam-warm"></span>
+          </div>
+          <div class="console-inner">
+            <div class="console-top">
+              <div class="console-avatar">
+                <img src="./assets/ryan-chibi-cutout.png" alt="Ryan 头像" />
+                <div>
+                  <strong>Ryan Agent Console</strong>
+                  <span id="console-reply">点击下方 Turn off gravity. — 看首页每一个字与小人当场失重飘散（鼠标还能把字拨飞）</span>
+                </div>
+              </div>
+              <div class="console-status-pills">
+                <a
+                  class="tool-pill"
+                  href="https://tcn3iq6zlpv5.feishu.cn/wiki/ITgNw3VaDihMnokk6OEcNblXndh"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <i class="st-dot dot-warm"></i>飞书全集 · LIVE
+                </a>
+                <a
+                  class="tool-pill"
+                  href="./downloads/Ryan_AI_Playbook_2026.pdf"
+                  download="Ryan的硅基补全计划_AI实战资料全集_2026典藏版.pdf"
+                >
+                  <i class="st-dot dot-cool"></i>典藏 PDF · 3.6MB
+                </a>
+                <a
+                  class="tool-pill"
+                  href="https://github.com/ryansayai/ryan-skills"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <i class="st-dot dot-cool"></i>4 Skills · MIT
+                </a>
+              </div>
+            </div>
+
+            <div class="prompt-row">
+              <span class="prompt-prefix">❯</span>
+              <div class="prompt-display" id="prompt-display" aria-live="polite">
+                <span id="prompt-typed">Turn off gravity.</span><span class="prompt-caret"></span>
+              </div>
+              <button
+                class="send-btn"
+                type="button"
+                id="console-send"
+                aria-label="执行当前指令"
+                title="点击发射当前指令（失重时变为红色停止方块，再点弹簧归位）"
+              >
+                <span class="send-ripple" id="send-ripple" aria-hidden="true"></span>
+                <span class="send-icon" id="send-icon">↑</span>
+              </button>
+            </div>
+
+            <div class="cmd-chips" role="group" aria-label="一键体验炫酷指令">
+              <button
+                class="cmd-chip is-selected"
+                type="button"
+                data-cmd="gravity"
+                data-text="Turn off gravity."
+              >
+                <span class="chip-tag">01</span> Turn off gravity. <span>逐字失重 + 鼠标拨字</span>
+              </button>
+              <button
+                class="cmd-chip"
+                type="button"
+                data-cmd="antig"
+                data-text="Set gravity = -0.4G (Ascend)"
+              >
+                <span class="chip-tag">02</span> Anti-Gravity -0.4G <span>反重力升空</span>
+              </button>
+              <button
+                class="cmd-chip"
+                type="button"
+                data-cmd="lenticular"
+                data-text="Flip 3D lenticular x4."
+              >
+                <span class="chip-tag">03</span> 3D 光栅翻四媒介 <span>翻转 180°</span>
+              </button>
+              <button
+                class="cmd-chip"
+                type="button"
+                data-cmd="ship"
+                data-text="Ship it. // Open 16 guides & 4 skills"
+              >
+                <span class="chip-tag">04</span> Ship it. <span>3D 悬浮图海</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 第二幕：物理实验室（反重力物理控制台 × 3D 柱镜光栅卡） ================= -->
+      <section id="lab" class="section-block">
+        <div class="sec-head">
+          <div class="sec-kicker">
+            <span class="sec-num">01</span>
+            <span>INTERACTIVE PHYSICS LAB · 亲手操控重力场与 3D 柱镜光栅</span>
+          </div>
+          <h2>拨动重力滑杆让全站失重，倾转光栅翻四面。</h2>
+        </div>
+
+        <div class="lab-grid">
+          <!-- 左舞台：全新「反重力物理控制台」（仪表盘稳态锚定，便于失重时精准拖拽滑杆） -->
+          <article class="lab-card" id="gravity-lab-card">
+            <div class="lab-card-head">
+              <div>
+                <span class="lab-eyebrow">SCENE 04 · GRAVITY PHYSICS CONSOLE</span>
+                <h3>反重力物理控制台</h3>
+              </div>
+              <div class="atmo-pills" role="group" aria-label="快捷重力档位">
+                <button class="atmo-pill is-active" type="button" data-g-preset="1.0">1.0G</button>
+                <button class="atmo-pill" type="button" data-g-preset="0.0">0.0G</button>
+                <button class="atmo-pill" type="button" data-g-preset="-0.4">-0.4G</button>
+              </div>
+            </div>
+
+            <!-- 实时 60FPS 微缩重力粒子碰撞舱（直观反馈当前 G 值 + 同步联动首屏大字与小人） -->
+            <div class="gravity-chamber" id="gravity-chamber" aria-label="60FPS 实时重力物理舱，可划动鼠标拨动粒子">
+              <canvas id="gravity-canvas"></canvas>
+              <div class="chamber-hud">
+                <span class="chamber-g-big" id="chamber-g-big">+1.00 G</span>
+                <span class="chamber-sub" id="chamber-sub">EARTH LOCK · 拖动下方滑杆进入零重力</span>
+              </div>
+            </div>
+
+            <!-- 精密阻尼重力滑杆 + 鼠标场模式 + 冲击波按钮 -->
+            <div class="gravity-controls">
+              <div class="g-slider-wrap">
+                <div class="g-ruler" aria-hidden="true">
+                  <span>-0.4G 反重力</span>
+                  <span>0.0G 失重</span>
+                  <span>+1.0G 锁位</span>
+                </div>
+                <input
+                  type="range"
+                  id="gravity-slider"
+                  min="-40"
+                  max="100"
+                  step="5"
+                  value="100"
+                  aria-label="调节全站物理重力值，从反重力 -0.4G 到正常重力 1.0G"
+                />
+              </div>
+
+              <div class="g-action-row">
+                <div class="pill-row">
+                  <button class="rx-pill is-active" type="button" data-mouse-field="repel">
+                    鼠标：拨动斥力
+                  </button>
+                  <button class="rx-pill" type="button" data-mouse-field="attract">
+                    鼠标：黑洞引力
+                  </button>
+                </div>
+                <button class="hud-btn hud-btn-warm" type="button" id="shockwave-btn">
+                  ⚡ 释放冲击波
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 右舞台：Scene 05 · 3D 柱镜光栅卡翻四媒介 + 180° 翻转露背面 -->
+          <article class="lab-card" id="lenticular-card-wrap">
+            <div class="lab-card-head">
+              <div>
+                <span class="lab-eyebrow">SCENE 05 · 3D LENTICULAR CARD</span>
+                <h3>3D 光栅卡翻四媒介</h3>
+              </div>
+              <button class="hud-btn hud-btn-warm" type="button" id="flip-180-btn">
+                ↻ 翻转 180° 看背面名片
+              </button>
+            </div>
+
+            <div class="lenticular-stage" id="lenticular-stage">
+              <div class="lenticular-scene">
+                <div class="lenticular-card" id="lenticular-card">
+                  <!-- 正面：4 媒介柱镜光栅面 -->
+                  <div class="lenti-face lenti-front">
+                    <div class="lenti-layer is-visible" data-media="0">
+                      <img src="./assets/ryan-studio-hero.jpg" alt="Ryan 书房写实虚拟 IP" class="lenti-img-cover" />
+                      <div class="lenti-badge">01 / STUDIO IP · 写实书房</div>
+                    </div>
+                    <div class="lenti-layer" data-media="1">
+                      <div class="lenti-chip-bg">
+                        <img src="./assets/ryan-sit.webp" alt="Ryan 白描芯片手绘" class="lenti-img-contain" />
+                      </div>
+                      <div class="lenti-badge">02 / INK &amp; CHIP · 白描芯片</div>
+                    </div>
+                    <div class="lenti-layer" data-media="2">
+                      <div class="lenti-walk-bg">
+                        <div class="lenti-walk-sprite"></div>
+                      </div>
+                      <div class="lenti-badge">03 / EP01 PENCIL · 彩铅 4 帧精灵</div>
+                    </div>
+                    <div class="lenti-layer" data-media="3">
+                      <div class="lenti-code-bg">
+                        <div class="lenti-code-head">RYANSAYAI // BLUEPRINT</div>
+                        <pre><code>$ npx skills add ryansayai/ryan-skills
+✓ koubo-broll    (9 styles)
+✓ koubo-canvas   (1920x1080)
+✓ koubo-pixel    (1080x1920)
+✓ heijin-cover   (9:16 + 3:4)
+> status: 16 guides synced.</code></pre>
+                      </div>
+                      <div class="lenti-badge">04 / BLUEPRINT · 代码蓝图</div>
+                    </div>
+
+                    <div class="lenti-ridges" id="lenti-ridges" aria-hidden="true"></div>
+                    <div class="lenti-sheen" id="lenti-sheen" aria-hidden="true"></div>
+                  </div>
+
+                  <!-- 背面：180° 翻转后的赤金暖橙名片 + 微信二维码 -->
+                  <div class="lenti-face lenti-back">
+                    <div class="back-top">
+                      <span>RYAN® · 硅基补全计划</span>
+                      <span>WECHAT CARD</span>
+                    </div>
+                    <img class="back-qr" src="./assets/wechat-qr.png" alt="Ryan 微信二维码 ryansayai" />
+                    <div class="back-id">微信号：<strong>ryansayai</strong>（备注 666）</div>
+                    <div class="back-platforms">抖音 · 公众号 · 视频号 · 小红书全平台同名</div>
+                    <button class="back-copy-btn" type="button" data-copy="ryansayai">
+                      一键复制微信号
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lenti-controls">
+              <div class="lenti-dots" role="group" aria-label="快速切换光栅媒介角度">
+                <button class="lenti-dot is-active" type="button" data-angle="-24">01 写实</button>
+                <button class="lenti-dot" type="button" data-angle="-8">02 白描</button>
+                <button class="lenti-dot" type="button" data-angle="8">03 彩铅</button>
+                <button class="lenti-dot" type="button" data-angle="24">04 蓝图</button>
+              </div>
+              <span class="mono-stat" id="lenti-angle-readout">TILT -24° · MEDIA 01</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= 第三幕：3D 俯冲作品画廊 + 触点扩散波纹换态 ================= -->
+      <section id="gallery" class="section-block">
+        <div class="sec-head">
+          <div class="sec-kicker">
+            <span class="sec-num">02</span>
+            <span>3D PERSPECTIVE SHOWCASE · 点击卡片内胶囊触发触点波纹</span>
+          </div>
+          <h2>六套实打实跑通的 AI 实战作品。</h2>
+        </div>
+
+        <div class="showcase-stack">
+          <!-- CARD 01: 典藏全集 3D 书封 -->
+          <article class="motion-card dive-in floatable" data-float-seed="5">
+            <div class="card-ripple-host"></div>
+            <div class="demo-stage demo-books">
+              <div class="book-fan">
+                <a
+                  class="book book-left"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261208_orca_zero_to_one_handbook_and_shortcuts.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="book-kicker">ORCA 1.4.297</span>
+                  <strong>Orca 从 0 到 1<br />保姆手册</strong>
+                  <span class="book-foot">11 组快捷键</span>
+                </a>
+                <a
+                  class="book book-center"
+                  href="https://tcn3iq6zlpv5.feishu.cn/wiki/ITgNw3VaDihMnokk6OEcNblXndh"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="book-kicker">2026 EDITION · 68P</span>
+                  <strong>AI 实战<br />资料全集</strong>
+                  <span class="book-foot">RYAN · 典藏版</span>
+                </a>
+                <a
+                  class="book book-right"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261210_antigravity_auto_optimize_and_save_99pct_quota.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="book-kicker">ANTIGRAVITY</span>
+                  <strong>反重力自动优化<br />省 99% 额度</strong>
+                  <span class="book-foot">3 套实战词</span>
+                </a>
+              </div>
+              <span class="demo-caption">悬停展开 3D 书封 · 飞书 / PDF / GitHub 三端同步</span>
+            </div>
+
+            <div class="card-info">
+              <span class="card-idx">01 / PLAYBOOK</span>
+              <h3>AI 实战资料全集（68 页典藏版）</h3>
+              <p>
+                汇总频道全部 16 篇高密度手册与提示词，涵盖 Orca、反重力、Nano Banana 3、虚拟 IP 与高星开源库。免网盘限速，在线读或整本打包带走。
+              </p>
+              <div class="card-actions">
+                <a
+                  class="action-primary"
+                  href="https://tcn3iq6zlpv5.feishu.cn/wiki/ITgNw3VaDihMnokk6OEcNblXndh"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  打开飞书实时全集 ↗
+                </a>
+                <a
+                  class="action-ghost"
+                  href="./downloads/Ryan_AI_Playbook_2026.pdf"
+                  download="Ryan的硅基补全计划_AI实战资料全集_2026典藏版.pdf"
+                >
+                  直下 3.6MB 精装 PDF ↓
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 02: Ryan Skills 终端 -->
+          <article class="motion-card is-flip dive-in floatable" data-float-seed="6">
+            <div class="card-ripple-host"></div>
+            <div class="demo-stage demo-terminal">
+              <div class="mini-win-bar">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">ryansayai/ryan-skills</span>
+                <button class="mini-copy-btn" type="button" id="card-skill-copy">复制命令</button>
+              </div>
+              <div class="pill-row">
+                <button class="rx-pill is-active" type="button" data-card-skill="all" data-ripple-tone="warm">全套 4 个</button>
+                <button class="rx-pill" type="button" data-card-skill="koubo-broll" data-ripple-tone="cool">koubo-broll</button>
+                <button class="rx-pill" type="button" data-card-skill="koubo-canvas" data-ripple-tone="warm">koubo-canvas</button>
+                <button class="rx-pill" type="button" data-card-skill="koubo-pixel" data-ripple-tone="cool">koubo-pixel</button>
+                <button class="rx-pill" type="button" data-card-skill="heijin-cover" data-ripple-tone="warm">heijin-cover</button>
+              </div>
+              <div class="mini-term-body">
+                <div class="term-line">
+                  <span class="term-prompt">$</span>
+                  <code id="card-skill-cmd">npx skills add ryansayai/ryan-skills</code>
+                </div>
+                <div class="term-out" id="card-skill-meta">
+                  ✓ 支持 Antigravity / Claude Code / Codex · 按项目隔离安装
+                </div>
+              </div>
+            </div>
+
+            <div class="card-info">
+              <span class="card-idx">02 / OPEN SKILLS</span>
+              <h3>Ryan Skills 开源视频包装库</h3>
+              <p>
+                4 套从真实短视频生产管线沉淀的自研 Agent Skill：9 种口播动效 B-roll、横屏无限画布风（含完整源码模板）、像素大富翁与黑金高点击封面生成器。
+              </p>
+              <div class="card-actions">
+                <a
+                  class="action-primary"
+                  href="https://github.com/ryansayai/ryan-skills"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  查看 GitHub 源码 ↗
+                </a>
+                <a class="action-ghost" href="#skills-bar">一键复制安装话术 ↓</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 03: Orca 本地 AI 视频工作室 -->
+          <article class="motion-card dive-in floatable" data-float-seed="7">
+            <div class="card-ripple-host"></div>
+            <div class="demo-stage demo-orca">
+              <div class="mini-win-bar">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">Orca Orchestrator · AI-Video-Studio</span>
+                <button class="mini-copy-btn" type="button" id="replay-orca-btn" data-ripple-tone="cool">
+                  ↻ 重播三 Agent 接力
+                </button>
+              </div>
+              <div class="orca-steps" id="orca-steps">
+                <div class="orca-step is-done" data-step="0">
+                  <span class="st-badge st-warm">Claude</span>
+                  <span class="st-text">总导演拆解脚本、分镜与发布文案</span>
+                  <span class="st-state">✓</span>
+                </div>
+                <div class="orca-step is-done" data-step="1">
+                  <span class="st-badge st-cool">Antigravity</span>
+                  <span class="st-text">视觉总监出 6 宫格表情、封面与动效页</span>
+                  <span class="st-state">✓</span>
+                </div>
+                <div class="orca-step is-done" data-step="2">
+                  <span class="st-badge st-warm">Codex</span>
+                  <span class="st-text">IndexTTS 1.5 克隆配音、渲染 1080p 与抽帧 QA</span>
+                  <span class="st-state">✓</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-info">
+              <span class="card-idx">03 / MULTI-AGENT</span>
+              <h3>Orca 本地 AI 视频工作室</h3>
+              <p>
+                告别夹在几个对话框之间当传话筒。用免费开源调度台 Orca 串起 Claude、Antigravity 与 Codex，丢进一张虚拟 IP 图和 10 秒干声，自动接力跑出完整成片。
+              </p>
+              <div class="card-actions">
+                <a
+                  class="action-primary"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261206_orca_local_ai_video_studio_workflow_and_prompts.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  拿完整流程与提示词 ↗
+                </a>
+                <a
+                  class="action-ghost"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261208_orca_zero_to_one_handbook_and_shortcuts.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Orca 保姆手册 ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 04: EP01 虚拟 IP 透明底行走精灵 -->
+          <article class="motion-card is-flip dive-in floatable" data-float-seed="8">
+            <div class="card-ripple-host"></div>
+            <div class="demo-stage demo-ip">
+              <div class="ip-stage-top">
+                <span class="ip-chip">EP01 · 边界洪泛零穿洞抠底</span>
+                <div class="pill-row">
+                  <button class="rx-pill is-active" type="button" data-walk="normal" data-ripple-tone="cool">行走</button>
+                  <button class="rx-pill" type="button" data-walk="fast" data-ripple-tone="warm">加速</button>
+                  <button class="rx-pill" type="button" data-walk="pause" data-ripple-tone="cool">定格</button>
+                </div>
+              </div>
+              <div class="ip-canvas">
+                <div class="ip-ground" aria-hidden="true"></div>
+                <div class="walk-sprite" id="walk-sprite" aria-label="Ryan Q版彩铅行走动画"></div>
+                <div class="ip-wave" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+              <span class="demo-caption">4 帧彩铅透明底精灵循环 + 30fps 音量对口型白板模板</span>
+            </div>
+
+            <div class="card-info">
+              <span class="card-idx">04 / VIRTUAL IP</span>
+              <h3>不露脸虚拟 IP 全自动引擎 (EP01)</h3>
+              <p>
+                把真人照片变成可长期复用的手绘虚拟形象：含 3 锚点定妆法、4 组锁死一致性提示词、白衣零穿洞 Python 抠底脚本与白板动效前端源码模板。
+              </p>
+              <div class="card-actions">
+                <a
+                  class="action-primary"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261205_ep01_virtual_ip_automation_open_source_pack.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  获取 EP01 开源资料包 ↗
+                </a>
+                <a
+                  class="action-ghost"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/templates/20261205_ep01_whiteboard_motion_template.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  白板 HTML 模板 ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 05: 反重力省 99% 额度与实测账单 -->
+          <article class="motion-card dive-in floatable" data-float-seed="9">
+            <div class="card-ripple-host"></div>
+            <div class="demo-stage demo-bench">
+              <div class="pill-row">
+                <button class="rx-pill is-active" type="button" data-bench="context" data-ripple-tone="warm">省 99% 上下文</button>
+                <button class="rx-pill" type="button" data-bench="models" data-ripple-tone="cool">Neon vs Opus 5.5</button>
+                <button class="rx-pill" type="button" data-bench="pro" data-ripple-tone="warm">Pro 8 项回本</button>
+              </div>
+              <div class="bench-body" id="bench-body"></div>
+            </div>
+
+            <div class="card-info">
+              <span class="card-idx">05 / REAL BENCHMARK</span>
+              <h3>反重力实战与真实成本账</h3>
+              <p>
+                不吹牛、全拿原始日志算明白账：从开箱 6 步满血配置、Neon vs Opus 5.5 做同一条 4 分钟视频的四维成本实测，到
+                <code class="inline-code">/goal</code> + Git 防改乱与
+                <code class="inline-code">handoff.md</code> 砍掉 99% 重复上下文。
+              </p>
+              <div class="card-actions">
+                <a
+                  class="action-primary"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261210_antigravity_auto_optimize_and_save_99pct_quota.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  拿省 99% 额度 3 套词 ↗
+                </a>
+                <a
+                  class="action-ghost"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261129_antigravity_beginner_playbook_and_neon_vs_opus_cost.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  看完整核算表 ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 06: 220 万星 16 开源库 + 阻尼刻度响应式体验 -->
+          <article class="motion-card is-flip dive-in floatable" data-float-seed="10">
+            <div class="card-ripple-host"></div>
+            <div class="demo-stage demo-resizer">
+              <div class="resizer-top">
+                <span class="ip-chip">SCENE 07 · 抓右缘左拖带刻度阻尼</span>
+                <span class="mono-stat" id="viewport-readout">DESKTOP · 100%</span>
+              </div>
+              <div class="resizer-track">
+                <div class="resizer-frame" id="resizer-frame">
+                  <div class="repo-pills-mini">
+                    <span><strong>taste-skill</strong><em>12.3万★</em></span>
+                    <span><strong>impeccable</strong><em>11.9万★</em></span>
+                    <span><strong>rtk-ai/rtk</strong><em>-90% Token</em></span>
+                    <span><strong>claude-mem</strong><em>永久记忆</em></span>
+                    <span><strong>mattpocock</strong><em>33.5万★</em></span>
+                    <span><strong>humanizer</strong><em>去AI味</em></span>
+                  </div>
+                  <div
+                    class="drag-edge"
+                    id="drag-edge"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="左右拖动体验响应式刻度阻尼"
+                    aria-valuemin="48"
+                    aria-valuemax="100"
+                    aria-valuenow="100"
+                    title="按住左右拖拽体验阻尼吸附"
+                  >
+                    <i></i>
+                  </div>
+                </div>
+              </div>
+              <div class="resizer-ruler" aria-hidden="true">
+                <span>MOBILE 390</span>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <span>TABLET</span>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <span>DESKTOP</span>
+              </div>
+            </div>
+
+            <div class="card-info">
+              <span class="card-idx">06 / 2.2M STARS</span>
+              <h3>220 万星 16 开源神器清单</h3>
+              <p>
+                治审美、省额度、永久记忆、去 AI 味、Nano Banana 3 六大玩法、Palantir 本体论中文手册与人生决策框架——全部整理成可检索的开放索引。拖动右侧金属手柄可体验刻度阻尼响应式吸附。
+              </p>
+              <div class="card-actions">
+                <a
+                  class="action-primary"
+                  href="https://github.com/ryansayai/ryan-ai-toolkit/blob/main/guides/20261203_top_16_open_source_ai_skills_guide.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  看 16 个开源仓库清单 ↗
+                </a>
+                <a class="action-ghost" href="#archive">跳至 16 篇图海 ↓</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= 第四幕：3D 悬浮图海 ↔ 踩拍锁入平面网格 ================= -->
+      <section id="archive" class="section-block">
+        <div class="sec-head sec-head-row">
+          <div>
+            <div class="sec-kicker">
+              <span class="sec-num">03</span>
+              <span>SCENE 08 · 3D FLOATING SEA ↔ GRID LOCK</span>
+            </div>
+            <h2>16 篇实战手册与 4 套开源 Skills</h2>
+          </div>
+          <div class="sea-switch" role="group" aria-label="切换图海视图">
+            <button class="sea-btn is-active" type="button" id="mode-grid-btn">⊞ 平面精密网格</button>
+            <button class="sea-btn" type="button" id="mode-sea-btn">✦ 3D 悬浮图海</button>
+          </div>
+        </div>
+
+        <div class="skills-strip" id="skills-bar"></div>
+
+        <div class="archive-toolbar">
+          <div class="pill-row">
+            <button class="rx-pill is-active" type="button" data-filter="all">全部 16 篇</button>
+            <button class="rx-pill" type="button" data-filter="agent">Orca 与反重力 (4)</button>
+            <button class="rx-pill" type="button" data-filter="video">视频与虚拟 IP (4)</button>
+            <button class="rx-pill" type="button" data-filter="tools">会员与开源库 (2)</button>
+            <button class="rx-pill" type="button" data-filter="thinking">提示词与认知 (6)</button>
+          </div>
+          <label class="search-box">
+            <span class="search-ico" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              id="guide-search"
+              placeholder="搜关键词：Orca / 额度 / 虚拟IP / Palantir..."
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <div class="guides-stage" id="guides-stage">
+          <div class="guides-grid" id="guides-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================= 第五幕：ELSEWHERE 全平台矩阵 + 双光汇合落版闭环 ================= -->
+      <section id="elsewhere" class="section-block elsewhere-block">
+        <div class="sec-head">
+          <div class="sec-kicker">
+            <span class="sec-num">04</span>
+            <span>ELSEWHERE · 全平台同名与私域直连</span>
+          </div>
+          <h2>在这里找到 Ryan。</h2>
+        </div>
+
+        <div class="elsewhere-list">
+          <button class="ew-row" type="button" id="open-wx-row">
+            <span class="ew-ico ew-warm">微</span>
+            <span class="ew-idx">01</span>
+            <strong class="ew-name">WeChat 微信</strong>
+            <span class="ew-desc">ryansayai · 点击弹窗扫码 &amp; 复制（备注 666 进实战群）</span>
+            <span class="ew-arrow">↗</span>
+          </button>
+
+          <a
+            class="ew-row"
+            href="https://tcn3iq6zlpv5.feishu.cn/wiki/ITgNw3VaDihMnokk6OEcNblXndh"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="ew-ico ew-cool">飞</span>
+            <span class="ew-idx">02</span>
+            <strong class="ew-name">Feishu 飞书</strong>
+            <span class="ew-desc">AI 实战资料全集 · 互联网免登录实时同步版</span>
+            <span class="ew-arrow">↗</span>
+          </a>
+
+          <a
+            class="ew-row"
+            href="https://github.com/ryansayai"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="ew-ico">GH</span>
+            <span class="ew-idx">03</span>
+            <strong class="ew-name">GitHub</strong>
+            <span class="ew-desc">@ryansayai · ryan-ai-toolkit &amp; ryan-skills (MIT)</span>
+            <span class="ew-arrow">↗</span>
+          </a>
+
+          <button class="ew-row" type="button" data-copy="Ryan的硅基补全计划">
+            <span class="ew-ico ew-warm">抖</span>
+            <span class="ew-idx">04</span>
+            <strong class="ew-name">Douyin 抖音</strong>
+            <span class="ew-desc">Ryan的硅基补全计划 · 点击复制去搜</span>
+            <span class="ew-arrow">↗</span>
+          </button>
+
+          <button class="ew-row" type="button" data-copy="Ryan的硅基补全计划">
+            <span class="ew-ico ew-cool">公</span>
+            <span class="ew-idx">05</span>
+            <strong class="ew-name">公众号 &amp; 视频号</strong>
+            <span class="ew-desc">Ryan的硅基补全计划 · 点击复制去搜</span>
+            <span class="ew-arrow">↗</span>
+          </button>
+
+          <button class="ew-row" type="button" data-copy="Ryan的硅基补全计划">
+            <span class="ew-ico ew-warm">红</span>
+            <span class="ew-idx">06</span>
+            <strong class="ew-name">Xiaohongshu 小红书</strong>
+            <span class="ew-desc">Ryan的硅基补全计划 · 点击复制去搜</span>
+            <span class="ew-arrow">↗</span>
+          </button>
+        </div>
+
+        <div class="closing-convergence">
+          <div class="conv-line conv-left" aria-hidden="true"></div>
+          <div class="conv-core">
+            <span class="conv-node" aria-hidden="true"></span>
+            <span class="conv-text">RYAN® · ZERO GRAVITY · 硅基补全计划</span>
+          </div>
+          <div class="conv-line conv-right" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>© 2026 Ryan<sup>®</sup> · 硅基补全计划</span>
+        <span>Pure HTML/CSS/JS · Zero-G Physics · MIT Open Source</span>
+      </footer>
+    </main>
+
+    <!-- 暗黑磨砂微信扫码弹窗 -->
+    <div class="modal-backdrop" id="wx-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wx-modal-title">
+        <button class="modal-close" type="button" id="close-wx-modal" aria-label="关闭弹窗">×</button>
+        <p class="modal-kicker">WECHAT · 扫码添加好友</p>
+        <h3 id="wx-modal-title">Ryan 个人微信</h3>
+        <img class="modal-qr" src="./assets/wechat-qr.png" alt="Ryan 微信二维码 ryansayai" />
+        <div class="modal-id">微信号：<code>ryansayai</code></div>
+        <p class="modal-tip">添加请备注「666」进 AI 实战交流群，或备注合作/咨询方向</p>
+        <button class="action-primary modal-copy-btn" type="button" data-copy="ryansayai">
+          一键复制微信号 ryansayai
+        </button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
