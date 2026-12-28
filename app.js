@@ -77,7 +77,22 @@ const BENCH_DATA = {
   },
 };
 
+const CAT_LABEL = {
+  agent: "AI编程与中控台",
+  video: "视频与虚拟IP",
+  tools: "效率神器与开源库",
+  thinking: "提示词与个人系统",
+};
+
 const GUIDES_DATA = [
+  { date: "2026-12-24", cat: "tools", title: "Meta Muse 零基础保姆教程：初始化提示词、实战模板与「叠号」指引", sub: "开号 5 条安全初始化词、注册 3 大报错秒解与 11 亿额度、早 8 点选题雷达/探店/绿幕模板、开源叠号与 Glimmer 1.5", file: "20261224_meta_muse_beginner_guide_prompts_and_diehao.md" },
+  { date: "2026-12-23", cat: "tools", title: "豆包工作 /HTML 三轮实操 Prompt：暗黑物理重力看板模板", sub: "三轮递进把杂乱表格做成交互式重力看板（双视角磁吸切换 + 一键催办话术 + 30 秒自定义）与 2 套防翻车兜底词", file: "20261223_doubao_work_html_3_round_prompts.md" },
+  { date: "2026-12-22", cat: "video", title: "2026 用 AI 做自媒体：5 步全链路工具地图与起步清单", sub: "L1–L5 创作者阶梯、5 步全链路工具总表、顶层 Agent/MCP/Skill、3 档起步路线与选新工具 3 问", file: "20261222_ai_content_creation_5_step_tool_map.md" },
+  { date: "2026-12-20", cat: "agent", title: "GitHub 零基础通关手册：找宝藏、零代码魔改与 8 句 AI 实操口令", sub: "5 分钟自动挡配环境、挖宝三招、避开 ZIP 下载坑、零代码魔改闭环、私有 AI 知识库与 2 条保命红线", file: "20261220_github_zero_to_hero_handbook_and_8_prompts.md" },
+  { date: "2026-12-20", cat: "thinking", title: "AI 个人数字档案 2.0：深度访谈 + Gitee 私有仓一键搭建包", sub: "深度访谈建档词 + 码云私有仓一键托管词 + 每月底 1 分钟自动迭代词，打造跨电脑/跨 AI 第二大脑", file: "20261220_personal_ai_profile_2_0_gitee_setup_pack.md" },
+  { date: "2026-12-17", cat: "video", title: "0 基础做 AIGC 商业大片工作流：Gemini 4 Neon + MAGI-2 提示词全集", sub: "4 步大片出片法、FFmpeg 转 30fps 避坑命令、9 组锚定基准图词与 5 大商业案例逐镜头英文提示词", file: "20261217_aigc_commercial_film_workflow_neon_magi2_prompts.md" },
+  { date: "2026-12-16", cat: "agent", title: "GPT-6.3 Astra + Codex 进阶指南：四大开工指令与工程模板", sub: "87.2 万上下文 config.toml、AGENTS.md 项目宪法、HANDOFF.md 外挂交接单与 Git Worktree 沙盒", file: "20261216_gpt63_astra_codex_advanced_guide_and_templates.md" },
+  { date: "2026-12-15", cat: "agent", title: "Ryan Studio 全平台本地自媒体工作台：3 步部署与 3 条二开提示词", sub: "MIT 开源零月费创作工作台：四平台 30 秒热扫、内置 AI 助手透明上下文与 3 条万能二开词", file: "20261215_ryan_studio_setup_and_3_prompts.md" },
   { date: "2026-12-10", cat: "agent", title: "反重力自动优化防改乱 + 省 99% 额度 3 套提示词", sub: "/goal + Git 护栏、handoff.md 换窗砍 99% 上下文、高低模型锚点施工图", file: "20261210_antigravity_auto_optimize_and_save_99pct_quota.md" },
   { date: "2026-12-10", cat: "video", title: "Nano Banana 3 六大玩法仓库与 4K 视差官网指令", sub: "官方视差 Skill 安装命令、4K 视差提示词、Live2D 协议提醒与精灵图复刻词", file: "20261210_nano_banana_3_six_workflows_and_parallax_prompt.md" },
   { date: "2026-12-08", cat: "agent", title: "Orca 从 0 到 1 保姆手册（含命令、四工具分工与 11 组快捷键）", sub: "适配 1.4.297 新版：4 项保命设置、划词改稿、手机远程、定时 Bot 与工作树", file: "20261208_orca_zero_to_one_handbook_and_shortcuts.md" },
@@ -87,7 +102,7 @@ const GUIDES_DATA = [
   { date: "2026-12-03", cat: "tools", title: "220 万星！16 个实测封神开源 AI Skill 全清单", sub: "4 大套装 16 个高星开源仓库准确英文名、星标与两步零门槛装法", file: "20261203_top_16_open_source_ai_skills_guide.md" },
   { date: "2026-11-29", cat: "agent", title: "反重力 0 基础实战提示词包（含 Neon vs Opus 核算表）", sub: "双模型四维实测日志账单、口播动效 4 步指令、Git 存档与 3 套定时模板", file: "20261129_antigravity_beginner_playbook_and_neon_vs_opus_cost.md" },
   { date: "2026-11-27", cat: "agent", title: "反重力满血开箱 6 步设置与 3 条黄金提示词包", sub: "4 个隐藏开关 + 全中文汉化监控、全局安全规则锁、旧工具无损搬家", file: "20261127_antigravity_6_step_setup_and_3_golden_prompts.md" },
-  { date: "2026-11-22", cat: "thinking", title: "个人 AI 数字档案：10 分钟深度访谈提示词", sub: "几十 KB 纯文本 Markdown 实现跨平台记忆迁移，让任何新 AI 三秒读懂你", file: "20261122_personal_ai_digital_profile_interview_prompt.md" },
+  { date: "2026-11-22", cat: "thinking", title: "个人 AI 数字档案：10 分钟深度访谈提示词（基础版）", sub: "几十 KB 纯文本 Markdown 实现跨平台记忆迁移，让任何新 AI 三秒读懂你", file: "20261122_personal_ai_digital_profile_interview_prompt.md" },
   { date: "2026-11-17", cat: "thinking", title: "AI 反着用：小学秒变教授的 3 段黄金提问提示词", sub: "揪出回避卡点、批判性重定义问题、重大决策三步唱反调压力测试", file: "20261117_reverse_prompting_3_professor_level_prompts.md" },
   { date: "2026-11-16", cat: "thinking", title: "去 AI 味：5 条默认值改法与系统提示词", sub: "配色/骨架/质感/措辞/结构 5 条出厂默认值改法 + 通用去默认值提示词", file: "20261116_remove_ai_slop_5_defaults_and_system_prompt.md" },
   { date: "2026-10-23", cat: "video", title: "第一视角真实感 Vlog 三大法则与通用提示词模板", sub: "摆脱广告大片感的三大法则 + 中英双版日常 Vlog 通用复刻提示词", file: "20261023_pov_realistic_vlog_prompt_template.md" },
@@ -694,7 +709,7 @@ function executeCommand(cmd) {
   if (cmd === "ship") {
     SFX.ripple();
     triggerCanvasWave(cx, cy, true);
-    if (consoleReply) consoleReply.textContent = "SHIPPED · 已切至 3D 悬浮图海巡览全部 16 篇手册";
+    if (consoleReply) consoleReply.textContent = "SHIPPED · 已切至 3D 悬浮图海巡览全部 24 篇分类手册";
     setSeaMode(true);
     document.getElementById("archive")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -1191,7 +1206,10 @@ function renderGuides() {
       return `
       <a class="guide-tile" href="${REPO_GUIDES}${g.file}" target="_blank" rel="noopener noreferrer"
          style="--sx:${sx}px;--sy:${sy}px;--sz:${sz}px;--srx:${srx}deg;--sry:${sry}deg">
-        <div class="guide-tile-top"><span>${g.date}</span><span>↗</span></div>
+        <div class="guide-tile-top">
+          <span class="guide-tile-meta"><span>${g.date}</span><em class="guide-cat-tag">${CAT_LABEL[g.cat] || g.cat}</em></span>
+          <span>↗</span>
+        </div>
         <strong>${g.title}</strong>
         <p>${g.sub}</p>
       </a>`;
@@ -1223,10 +1241,20 @@ document.addEventListener("click", (e) => {
 });
 
 const wxModal = document.getElementById("wx-modal");
-function openWxModal() { if (wxModal) { wxModal.hidden = false; SFX.ripple(); } }
+function openWxModal(focusKey = "") {
+  if (!wxModal) return;
+  wxModal.hidden = false;
+  document.querySelectorAll("[data-modal-offer]").forEach((el) => {
+    el.classList.toggle("is-focus", !!focusKey && el.dataset.modalOffer === focusKey);
+  });
+  SFX.ripple();
+}
 function closeWxModal() { if (wxModal) wxModal.hidden = true; }
-document.getElementById("open-wx-top")?.addEventListener("click", openWxModal);
-document.getElementById("open-wx-row")?.addEventListener("click", openWxModal);
+document.getElementById("open-wx-top")?.addEventListener("click", () => openWxModal());
+document.getElementById("open-wx-row")?.addEventListener("click", () => openWxModal());
+document.querySelectorAll("[data-open-wx]").forEach((btn) => {
+  btn.addEventListener("click", () => openWxModal(btn.dataset.openWx || ""));
+});
 document.getElementById("close-wx-modal")?.addEventListener("click", closeWxModal);
 wxModal?.addEventListener("click", (e) => { if (e.target === wxModal) closeWxModal(); });
 document.addEventListener("keydown", (e) => {
